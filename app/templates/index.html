@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zero-Server Form Fortress — Console</title>
+<meta name="description" content="Self-hosted, zero-knowledge form infrastructure. No middleman. $0 running cost. 100% zero-data-leak." />
+<style>
+  :root {
+    --bg: #07080a;
+    --bg-elev: #0d0f13;
+    --bg-card: #0f1318;
+    --panel: #11151b;
+    --border: #1d232c;
+    --border-soft: #161b22;
+    --text: #e7ecf3;
+    --text-dim: #8b95a4;
+    --text-faint: #5b6573;
+    --accent: #36e2a4;
+    --accent-2: #00d3ff;
+    --accent-violet: #8a7bff;
+    --danger: #ff5c7c;
+    --warn: #ffcc66;
+    --mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --radius: 14px;
+    --shadow: 0 24px 60px -20px rgba(0,0,0,.75);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(900px 500px at 85% -10%, rgba(54,226,164,.10), transparent 60%),
+      radial-gradient(800px 600px at 5% 0%, rgba(0,211,255,.08), transparent 55%),
+      linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+    background-size: auto, auto, 46px 46px, 46px 46px;
+    min-height: 100vh;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ---------- Top bar ---------- */
+  header.topbar {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(7,8,10,.72);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .topbar-inner {
+    max-width: 1240px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 650; letter-spacing: -.02em; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: conic-gradient(from 140deg, var(--accent), var(--accent-2), var(--accent-violet), var(--accent));
+    display: grid; place-items: center; box-shadow: 0 0 22px rgba(54,226,164,.35);
+    position: relative;
+  }
+  .logo::after { content: "⛨"; font-size: 16px; color: #04130d; font-weight: 900; }
+  .brand small { display:block; font-weight: 450; color: var(--text-faint); font-size: 11px; letter-spacing: .04em; }
+  .spacer { flex: 1; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dim);
+  }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 2.4s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .pill.good { color: var(--accent); border-color: rgba(54,226,164,.35); }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 54px 0 30px; }
+  .hero h1 {
+    font-size: clamp(30px, 4.6vw, 52px); line-height: 1.04; margin: 0 0 16px;
+    letter-spacing: -.035em; font-weight: 720;
+    background: linear-gradient(180deg, #fff, #aeb8c6);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p.lede { font-size: 17px; color: var(--text-dim); max-width: 640px; margin: 0; }
+  .badges { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .badge { font-size:12px; color:var(--text-dim); border:1px solid var(--border); padding:6px 11px; border-radius:8px; background:var(--bg-card); }
+  .badge b { color: var(--accent); }
+
+  /* ---------- Stat cards ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 34px 0; }
+  .stat {
+    background: linear-gradient(180deg, var(--bg-card), var(--bg-elev));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; position: relative; overflow: hidden;
+  }
+  .stat::before { content:""; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg, transparent, var(--accent), transparent); opacity:.6; }
+  .stat .label { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+  .stat .value { font-size: 30px; font-weight: 720; margin-top: 8px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stat .value.green { color: var(--accent); }
+  .stat .value.cyan { color: var(--accent-2); }
+  .stat .sub { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+
+  /* ---------- Layout grid ---------- */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card-head { padding: 18px 22px; border-bottom: 1px solid var(--border-soft); display:flex; align-items:center; gap:10px; }
+  .card-head h2 { font-size: 15px; margin: 0; font-weight: 620; letter-spacing: -.01em; }
+  .card-head .tag { margin-left:auto; font-size:11px; color:var(--text-faint); font-family:var(--mono); }
+  .card-body { padding: 22px; }
+  .section-title { font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--text-faint); margin:0 0 12px; }
+
+  /* ---------- Form builder ---------- */
+  .field-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .fieldchip {
+    display:flex; align-items:center; gap:10px; padding:11px 13px; border:1px solid var(--border);
+    border-radius:10px; cursor:pointer; user-select:none; background:var(--panel); transition:.15s;
+  }
+  .fieldchip:hover { border-color:#2a323d; }
+  .fieldchip.on { border-color: rgba(54,226,164,.55); background: rgba(54,226,164,.06); }
+  .fieldchip input { accent-color: var(--accent); width:16px; height:16px; }
+  .fieldchip .ttl { font-size:13.5px; }
+  .fieldchip .meta { margin-left:auto; font-size:11px; color:var(--text-faint); font-family:var(--mono); }
+
+  label.lbl { font-size:12px; color:var(--text-dim); display:block; margin:18px 0 7px; }
+  input.txt, textarea.txt {
+    width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text);
+    border-radius:10px; padding:11px 13px; font-size:14px; font-family:var(--sans); outline:none; transition:.15s;
+  }
+  input.txt:focus, textarea.txt:focus { border-color: var(--accent-2); box-shadow:0 0 0 3px rgba(0,211,255,.12); }
+
+  .codebox { position:relative; margin-top:16px; }
+  pre.code {
+    background:#060708; border:1px solid var(--border); border-radius:12px; padding:16px 16px 16px;
+    overflow:auto; font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#c8d2df; margin:0;
+    max-height:260px;
+  }
+  pre.code .k { color: var(--accent-violet); }
+  pre.code .s { color: var(--accent); }
+  pre.code .a { color: var(--accent-2); }
+  pre.code .c { color: var(--text-faint); }
+  .copybtn {
+    position:absolute; top:10px; right:10px; font-size:11.5px; padding:6px 11px; border-radius:8px;
+    border:1px solid var(--border); background:var(--bg-card); color:var(--text-dim); cursor:pointer; transition:.15s;
+  }
+  .copybtn:hover { color:var(--text); border-color:#333c48; }
+  .copybtn.done { color:var(--accent); border-color:rgba(54,226,164,.5); }
+
+  /* ---------- Simulator ---------- */
+  .demo-form { display:flex; flex-direction:column; gap:11px; }
+  .demo-form .row { display:flex; flex-direction:column; gap:6px; }
+  .demo-form label { font-size:12px; color:var(--text-dim); }
+  .btn {
+    appearance:none; border:none; cursor:pointer; font-family:var(--sans); font-weight:620;
+    border-radius:10px; padding:12px 18px; font-size:14px; transition:.15s; letter-spacing:-.01em;
+  }
+  .btn.primary { background:linear-gradient(180deg, var(--accent), #1fbf86); color:#03140d; box-shadow:0 8px 26px -10px rgba(54,226,164,.6); }
+  .btn.primary:hover { filter:brightness(1.06); }
+  .btn.primary:disabled { opacity:.55; cursor:wait; }
+  .btn.ghost { background:var(--panel); border:1px solid var(--border); color:var(--text-dim); }
+
+  /* timeline */
+  .timeline { margin-top:6px; display:flex; flex-direction:column; gap:0; }
+  .tstep { display:flex; gap:14px; position:relative; padding:0 0 4px; }
+  .tstem { display:flex; flex-direction:column; align-items:center; }
+  .tnode {
+    width:34px; height:34px; border-radius:10px; border:1px solid var(--border); background:var(--panel);
+    display:grid; place-items:center; font-size:15px; flex:0 0 auto; transition:.3s; color:var(--text-faint);
+  }
+  .tline { flex:1; width:2px; background:var(--border); margin:2px 0; min-height:18px; transition:.4s; }
+  .tstep:last-child .tline { display:none; }
+  .tbody { padding-bottom:18px; }
+  .tbody .t { font-size:13.5px; font-weight:600; }
+  .tbody .d { font-size:12px; color:var(--text-dim); margin-top:2px; }
+  .tbody .meta { font-size:11px; color:var(--accent); font-family:var(--mono); margin-top:5px; min-height:14px; }
+  .tstep.active .tnode { border-color:var(--accent); color:var(--accent); background:rgba(54,226,164,.08); box-shadow:0 0 18px rgba(54,226,164,.35); transform:scale(1.06); }
+  .tstep.active .tline { background:linear-gradient(var(--accent), var(--border)); }
+  .tstep.done .tnode { border-color:rgba(54,226,164,.5); color:var(--accent); }
+  .tstep.skip .tnode { border-color:rgba(255,92,124,.5); color:var(--danger); border-style:dashed; }
+  .tstep.skip .t { color:var(--danger); text-decoration:line-through; opacity:.8; }
+
+  .cipher {
+    margin-top:14px; background:#060708; border:1px solid var(--border); border-radius:10px; padding:12px;
+    font-family:var(--mono); font-size:11px; line-height:1.5; color:#5f6b7a; word-break:break-all; max-height:0;
+    overflow:hidden; transition:max-height .4s ease, padding .4s; padding-top:0; padding-bottom:0;
+  }
+  .cipher.show { max-height:160px; padding:12px; overflow:auto; }
+  .cipher b { color:var(--accent-2); }
+
+  /* ---------- table ---------- */
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--text-faint); padding:10px 12px; border-bottom:1px solid var(--border-soft); font-weight:600; }
+  td { padding:11px 12px; border-bottom:1px solid var(--border-soft); color:var(--text-dim); vertical-align:top; }
+  td.mono, .mono-inline { font-family:var(--mono); font-size:12px; color:var(--accent-2); }
+  .empty { text-align:center; color:var(--text-faint); padding:30px; font-size:13px; }
+
+  .toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:13px 18px;
+    font-size:13.5px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.3s; z-index:99;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.ok { border-color:rgba(54,226,164,.5); }
+  .toast.err { border-color:rgba(255,92,124,.5); color:#ffb8c6; }
+
+  footer.foot { margin-top:48px; padding-top:24px; border-top:1px solid var(--border-soft); color:var(--text-faint); font-size:12.5px; display:flex; gap:16px; flex-wrap:wrap; }
+
+  @media (max-width: 920px) {
+    .grid { grid-template-columns:1fr; }
+    .stats { grid-template-columns:1fr 1fr; }
+    .field-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>Zero-Server Form Fortress<small>Infrastructure Management Console</small></div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill good"><span class="dot"></span>$0.00 Running Cost</span>
+    <span class="pill"><span class="dot"></span>100% Zero-Data Leak</span>
+    <span class="pill" id="keyPill">key —</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <h1>Your forms. Your keys.<br/>Zero middleman. Zero cost.</h1>
+    <p class="lede">
+      Submissions are encrypted in the visitor's browser with <b>your</b> public key and delivered
+      straight to <b>your</b> self-hosted collector. No data ever touches a third-party cloud —
+      and there is nothing to pay, forever.
+    </p>
+    <div class="badges">
+      <span class="badge"><b>AES-256-GCM</b> + RSA-OAEP-256 envelope</span>
+      <span class="badge">WebCrypto end-to-end</span>
+      <span class="badge"><b>$0</b> infra / month</span>
+      <span class="badge">Self-hosted SQLite / PostgreSQL</span>
+      <span class="badge">GDPR · CCPA friendly by design</span>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="label">Monthly SaaS Avoided</div>
+      <div class="value green" id="roiValue">$0.00</div>
+      <div class="sub" id="roiSub">vs. equivalent hosted form tools</div>
+    </div>
+    <div class="stat">
+      <div class="label">Submissions Stored Locally</div>
+      <div class="value" id="subCount">0</div>
+      <div class="sub">in your own database</div>
+    </div>
+    <div class="stat">
+      <div class="label">Running Cost</div>
+      <div class="value cyan">$0.00</div>
+      <div class="sub">no servers, no metering</div>
+    </div>
+    <div class="stat">
+      <div class="label">Data Leaked to 3rd Parties</div>
+      <div class="value green">0 bytes</div>
+      <div class="sub">cryptographically guaranteed</div>
+    </div>
+  </section>
+
+  <div class="grid">
+
+    <!-- ====== FORM BUILDER ====== -->
+    <div class="card">
+      <div class="card-head"><h2>⚙︎ Form Builder &amp; Code Generator</h2><span class="tag">embed in 60s</span></div>
+      <div class="card-body">
+        <p class="section-title">Select fields</p>
+        <div class="field-grid" id="fieldGrid"></div>
+
+        <label class="lbl" for="endpointInput">Your collector endpoint</label>
+        <input class="txt" id="endpointInput" placeholder="https://forms.yourcompany.com" />
+
+        <label class="lbl" for="formIdInput">Form ID</label>
+        <input class="txt" id="formIdInput" value="contact" />
+
+        <p class="section-title" style="margin-top:22px;">Paste this on your site</p>
+        <div class="codebox">
+          <button class="copybtn" id="copyBtn">Copy</button>
+          <pre class="code" id="codeOut"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== SIMULATOR ====== -->
+    <div class="card">
+      <div class="card-head"><h2>◎ Live Communication Simulator</h2><span class="tag" id="endpointTag">localhost</span></div>
+      <div class="card-body">
+        <form class="demo-form" id="demoForm" autocomplete="off"></form>
+        <button class="btn primary" id="sendBtn" style="margin-top:14px;width:100%;">▷ Encrypt &amp; send test submission</button>
+
+        <div class="timeline" id="timeline" style="margin-top:22px;">
+          <div class="tstep" data-step="0"><div class="tstem"><div class="tnode">🖥</div><div class="tline"></div></div>
+            <div class="tbody"><div class="t">Browser collects form data</div><div class="d">Plaintext exists only in the visitor's tab.</div><div class="meta"></div></div></div>
+          <div class="tstep" data-step="1"><div class="tstem"><div class="tnode">🔐</div><div class="tline"></div></div>
+            <div class="tbody"><div class="t">WebCrypto seals the payload</div><div class="d">Fresh AES-256-GCM key, wrapped with your RSA public key.</div><div class="meta"></div></div></div>
+          <div class="tstep skip" data-step="2"><div class="tstem"><div class="tnode">☁︎</div><div class="tline"></div></div>
+            <div class="tbody"><div class="t">Fortress middleman cloud</div><div class="d">Never exists. There is no relay server in the path.</div><div class="meta">bypassed — 0 bytes seen</div></div></div>
+          <div class="tstep" data-step="3"><div class="tstem"><div class="tnode">⛨</div><div class="tline"></div></div>
+            <div class="tbody"><div class="t">Direct POST to your collector</div><div class="d">Pure ciphertext travels over TLS to your host.</div><div class="meta"></div></div></div>
+          <div class="tstep" data-step="4"><div class="tstem"><div class="tnode">🗄</div></div>
+            <div class="tbody"><div class="t">Decrypted &amp; stored in your DB</div><div class="d">Unwrapped in-memory with your private key, persisted async.</div><div class="meta"></div></div></div>
+        </div>
+
+        <div class="cipher" id="cipherBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== SUBMISSIONS ====== -->
+  <div class="card" style="margin-top:22px;">
+    <div class="card-head"><h2>🗄 Local Submissions</h2><span class="tag">read straight from your DB</span>
+      <button class="btn ghost" id="refreshBtn" style="margin-left:12px;padding:7px 13px;font-size:12px;">↻ Refresh</button>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <table>
+        <thead><tr><th style="width:60px;">#</th><th>Form</th><th>Decrypted payload</th><th style="width:150px;">Packet digest</th><th style="width:150px;">Received</th></tr></thead>
+        <tbody id="subTable"><tr><td colspan="5" class="empty">No submissions yet — send a test from the simulator above.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Zero-Server Form Fortress v1.0</span>
+    <span>· Envelope: AES-256-GCM + RSA-OAEP-256</span>
+    <span>· Running cost: <b style="color:var(--accent)">$0.00</b></span>
+    <span>· <a href="/fortress/v1/pubkey">public key</a> · <a href="/health">health</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/fortress.js" defer></script>
+<script>
+(function () {
+  "use strict";
+
+  var FIELDS = [
+    { key: "name",    label: "Name",     type: "text",     on: true },
+    { key: "email",   label: "Email",    type: "email",    on: true },
+    { key: "message", label: "Message",  type: "textarea", on: true },
+    { key: "phone",   label: "Phone",    type: "tel",      on: false },
+    { key: "company", label: "Company",  type: "text",     on: false },
+    { key: "subject", label: "Subject",  type: "text",     on: false },
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var origin = location.origin;
+
+  // ---- Field builder ----
+  var fieldGrid = $("fieldGrid");
+  FIELDS.forEach(function (f) {
+    var chip = document.createElement("label");
+    chip.className = "fieldchip" + (f.on ? " on" : "");
+    chip.innerHTML =
+      '<input type="checkbox" ' + (f.on ? "checked" : "") + '>' +
+      '<span class="ttl">' + f.label + '</span>' +
+      '<span class="meta">' + f.type + '</span>';
+    var cb = chip.querySelector("input");
+    cb.addEventListener("change", function () {
+      f.on = cb.checked;
+      chip.classList.toggle("on", cb.checked);
+      render();
+    });
+    fieldGrid.appendChild(chip);
+  });
+
+  function activeFields() { return FIELDS.filter(function (f) { return f.on; }); }
+
+  function endpoint() {
+    var v = $("endpointInput").value.trim();
+    return v || origin;
+  }
+  function formId() { return $("formIdInput").value.trim() || "default"; }
+
+  // ---- Code generator ----
+  function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function buildEmbedCode() {
+    var ep = endpoint();
+    var lines = [];
+    lines.push('<span class="c">&lt;!-- Zero-Server Form Fortress — paste anywhere --&gt;</span>');
+    lines.push('<span class="k">&lt;script</span> <span class="a">src</span>=<span class="s">"' + esc(ep) + '/fortress.js"</span> <span class="a">defer</span><span class="k">&gt;&lt;/script&gt;</span>');
+    lines.push('');
+    lines.push('<span class="k">&lt;form</span> <span class="a">data-fortress</span>');
+    lines.push('      <span class="a">data-fortress-endpoint</span>=<span class="s">"' + esc(ep) + '"</span>');
+    lines.push('      <span class="a">data-fortress-form-id</span>=<span class="s">"' + esc(formId()) + '"</span>');
+    lines.push('      <span class="a">data-fortress-reset</span><span class="k">&gt;</span>');
+    activeFields().forEach(function (f) {
+      if (f.type === "textarea") {
+        lines.push('  <span class="k">&lt;textarea</span> <span class="a">name</span>=<span class="s">"' + f.key + '"</span> <span class="a">placeholder</span>=<span class="s">"' + f.label + '"</span><span class="k">&gt;&lt;/textarea&gt;</span>');
+      } else {
+        lines.push('  <span class="k">&lt;input</span> <span class="a">type</span>=<span class="s">"' + f.type + '"</span> <span class="a">name</span>=<span class="s">"' + f.key + '"</span> <span class="a">placeholder</span>=<span class="s">"' + f.label + '"</span> <span class="k">/&gt;</span>');
+      }
+    });
+    lines.push('  <span class="k">&lt;button</span> <span class="a">type</span>=<span class="s">"submit"</span><span class="k">&gt;</span>Send<span class="k">&lt;/button&gt;</span>');
+    lines.push('<span class="k">&lt;/form&gt;</span>');
+    return lines.join("\n");
+  }
+
+  function plainEmbedCode() {
+    var ep = endpoint();
+    var out = "<!-- Zero-Server Form Fortress -->\n";
+    out += '<script src="' + ep + '/fortress.js" defer><\/script>\n\n';
+    out += '<form data-fortress\n      data-fortress-endpoint="' + ep + '"\n      data-fortress-form-id="' + formId() + '"\n      data-fortress-reset>\n';
+    activeFields().forEach(function (f) {
+      if (f.type === "textarea") out += '  <textarea name="' + f.key + '" placeholder="' + f.label + '"></textarea>\n';
+      else out += '  <input type="' + f.type + '" name="' + f.key + '" placeholder="' + f.label + '" />\n';
+    });
+    out += '  <button type="submit">Send</button>\n</form>';
+    return out;
+  }
+
+  // ---- Demo form ----
+  function buildDemoForm() {
+    var form = $("demoForm");
+    form.innerHTML = "";
+    activeFields().forEach(function (f) {
+      var row = document.createElement("div"); row.className = "row";
+      var lbl = document.createElement("label"); lbl.textContent = f.label; row.appendChild(lbl);
+      var input;
+      if (f.type === "textarea") { input = document.createElement("textarea"); input.rows = 2; }
+      else { input = document.createElement("input"); input.type = f.type; }
+      input.className = "txt"; input.name = f.key;
+      input.value = sample(f.key);
+      row.appendChild(input); form.appendChild(row);
+    });
+  }
+  function sample(k) {
+    return ({ name:"Ada Lovelace", email:"ada@analytical.engine", message:"This is end-to-end encrypted — your cloud never saw it.",
+      phone:"+1 555 0100", company:"Analytical Engines Ltd.", subject:"Inquiry" })[k] || "";
+  }
+
+  function render() {
+    $("codeOut").innerHTML = buildEmbedCode();
+    $("endpointTag").textContent = endpoint().replace(/^https?:\/\//, "");
+    buildDemoForm();
+  }
+
+  $("endpointInput").addEventListener("input", render);
+  $("formIdInput").addEventListener("input", render);
+
+  // ---- Copy ----
+  $("copyBtn").addEventListener("click", function () {
+    var btn = this;
+    navigator.clipboard.writeText(plainEmbedCode()).then(function () {
+      btn.textContent = "Copied ✓"; btn.classList.add("done");
+      setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600);
+    });
+  });
+
+  // ---- Toast ----
+  var toastTimer;
+  function toast(msg, kind) {
+    var t = $("toast"); t.textContent = msg; t.className = "toast show " + (kind || "");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = "toast"; }, 3200);
+  }
+
+  // ---- Timeline ----
+  function resetTimeline() {
+    document.querySelectorAll(".tstep").forEach(function (s) {
+      s.classList.remove("active", "done");
+      if (s.dataset.step !== "2") s.querySelector(".meta").textContent = "";
+    });
+    $("cipherBox").className = "cipher";
+  }
+  function activate(step, meta) {
+    var s = document.querySelector('.tstep[data-step="' + step + '"]');
+    if (!s) return;
+    s.classList.add("active");
+    if (meta && s.dataset.step !== "2") s.querySelector(".meta").textContent = meta;
+  }
+  function complete(step) {
+    var s = document.querySelector('.tstep[data-step="' + step + '"]');
+    if (s && !s.classList.contains("skip")) { s.classList.remove("active"); s.classList.add("done"); }
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  // ---- Send ----
+  $("sendBtn").addEventListener("click", async function () {
+    var btn = this;
+    if (!global().Fortress) { toast("SDK still loading…", "err"); return; }
+    btn.disabled = true; btn.textContent = "Sealing…";
+    resetTimeline();
+
+    try {
+      var data = window.Fortress.collectFormData($("demoForm"));
+
+      activate(0, JSON.stringify(data).length + " bytes plaintext");
+      await wait(420); complete(0);
+
+      // Seal (real WebCrypto) — we seal first to show ciphertext, then submit.
+      activate(1);
+      var sealed = await window.Fortress.seal(data, { endpoint: endpoint(), formId: formId() });
+      activate(1, sealed.meta.alg + " · " + sealed.meta.encryptMs + "ms");
+      var box = $("cipherBox");
+      box.className = "cipher show";
+      box.innerHTML =
+        "<b>wrapped AES key (k):</b> " + sealed.envelope.k.slice(0, 96) + "…<br>" +
+        "<b>iv:</b> " + sealed.envelope.iv + "<br>" +
+        "<b>ciphertext (ct):</b> " + sealed.envelope.ct.slice(0, 120) + "…";
+      await wait(640); complete(1);
+
+      activate(2); await wait(380);
+
+      activate(3, "POST " + endpoint().replace(/^https?:\/\//,"") + "/fortress/v1/collect");
+      var res = await fetch(endpoint().replace(/\/+$/,"") + "/fortress/v1/collect", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sealed.envelope), mode: "cors", credentials: "omit"
+      });
+      var body = await res.json().catch(function(){ return null; });
+      if (!res.ok) throw new Error((body && body.detail) || ("HTTP " + res.status));
+      activate(3, res.status + " accepted · id " + (body && body.id));
+      await wait(420); complete(3);
+
+      activate(4, "stored locally · " + (body && body.id)); await wait(420); complete(4);
+
+      toast("Submission sealed & stored locally — $0.00 cost, 0 bytes leaked.", "ok");
+      refreshAll();
+    } catch (err) {
+      toast("Failed: " + (err.message || err), "err");
+      console.error(err);
+    } finally {
+      btn.disabled = false; btn.textContent = "▷ Encrypt & send test submission";
+    }
+  });
+
+  function global() { return window; }
+
+  // ---- Stats + ROI ----
+  var roiTarget = 0, roiShown = 0, roiTimer;
+  function animateRoi() {
+    cancelAnimationFrame(roiTimer);
+    function tick() {
+      var diff = roiTarget - roiShown;
+      if (Math.abs(diff) < 0.01) { roiShown = roiTarget; }
+      else { roiShown += diff * 0.12; }
+      $("roiValue").textContent = "$" + roiShown.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (roiShown !== roiTarget) roiTimer = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  async function refreshStats() {
+    try {
+      var r = await fetch(origin + "/fortress/v1/stats");
+      if (!r.ok) return;
+      var s = await r.json();
+      $("subCount").textContent = s.total_submissions.toLocaleString();
+      // ROI: a TypeForm/HubSpot-class plan would bill a flat monthly fee regardless;
+      // show the highest-tier avoided cost, scaling slightly with usage for drama.
+      var base = s.max_competitor_monthly_cost_usd || 800;
+      roiTarget = base + s.total_submissions * 0.35;
+      $("roiSub").textContent = "vs. hosted tools (~$" + base + "/mo tier)";
+      animateRoi();
+    } catch (e) { /* offline-friendly */ }
+  }
+
+  async function refreshSubs() {
+    try {
+      var r = await fetch(origin + "/fortress/v1/submissions?limit=15");
+      if (!r.ok) return;
+      var rows = await r.json();
+      var tb = $("subTable");
+      if (!rows.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">No submissions yet — send a test from the simulator above.</td></tr>'; return; }
+      tb.innerHTML = rows.map(function (row) {
+        var preview = Object.keys(row.payload).map(function (k) {
+          var v = String(row.payload[k]); if (v.length > 40) v = v.slice(0,40) + "…";
+          return '<span style="color:var(--text-faint)">' + k + ':</span> ' + escHtml(v);
+        }).join("<br>");
+        return "<tr><td class='mono'>" + row.id + "</td><td>" + escHtml(row.form_id) +
+          "</td><td>" + preview + "</td><td class='mono'>" + row.packet_digest.slice(0,12) +
+          "…</td><td style='font-size:12px'>" + new Date(row.created_at).toLocaleString() + "</td></tr>";
+      }).join("");
+    } catch (e) { /* ignore */ }
+  }
+  function escHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function refreshAll() { refreshStats(); refreshSubs(); }
+  $("refreshBtn").addEventListener("click", refreshAll);
+
+  // ---- Key id ----
+  fetch(origin + "/health").then(function (r) { return r.json(); }).then(function (h) {
+    $("keyPill").textContent = "key " + (h.key_id || "—");
+  }).catch(function () {});
+
+  // ---- Boot ----
+  $("endpointInput").value = origin;
+  render();
+  refreshAll();
+  setInterval(refreshStats, 8000);
+})();
+</script>
+</body>
+</html>

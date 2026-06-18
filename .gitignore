@@ -1,0 +1,18 @@
+# Local secrets & data — NEVER commit these. The private key is your crown jewel.
+data/
+*.pem
+*.db
+*.sqlite3
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+data_server.log
+
+# OS
+.DS_Store
+
+# Local editor / preview config (machine-specific paths)
+.claude/
+.env
