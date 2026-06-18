@@ -1,7 +1,7 @@
 # Zero-Server Form Fortress — Collector Core dependencies
 # Minimal, production-grade, no bloat.
 
-fastapi>=0.110,<1.0
+fastapi>=0.137.2,<1.0
 uvicorn[standard]>=0.29,<1.0
 sqlalchemy>=2.0,<3.0
 greenlet>=3.0          # required by SQLAlchemy's async engine
