@@ -1,0 +1,29 @@
+name: ✨ Feature request
+description: Suggest an idea or improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: The use case or pain point behind the request.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Alignment
+      options:
+        - label: This keeps data self-hosted — no third party in the data path.
+        - label: This does not weaken the end-to-end encryption guarantee.
+        - label: This avoids adding heavyweight dependencies to the SDK.

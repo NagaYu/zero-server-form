@@ -7,7 +7,7 @@
 
 `AES-256-GCM` + `RSA-OAEP-256` · WebCrypto end-to-end · FastAPI · SQLite / PostgreSQL
 
-[![CI](https://img.shields.io/badge/CI-passing-36e2a4)](.github/workflows/ci.yml)
+[![CI](https://github.com/NagaYu/zero-server-form/actions/workflows/ci.yml/badge.svg)](https://github.com/NagaYu/zero-server-form/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00d3ff)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-8a7bff)](requirements.txt)
 [![Running cost](https://img.shields.io/badge/running%20cost-%240.00-36e2a4)](#-for-acquirers--the-asset-thesis)
@@ -54,7 +54,7 @@ Running cost is genuinely **$0.00** — it's your own process and your own disk.
 **Fastest path — one command** (creates the venv, installs deps, boots the server):
 
 ```bash
-git clone https://github.com/<you>/zero-server-form.git
+git clone https://github.com/NagaYu/zero-server-form.git
 cd zero-server-form
 ./run.sh
 #    → http://127.0.0.1:8000   (the Management Console)

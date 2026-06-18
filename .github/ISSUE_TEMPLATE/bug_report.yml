@@ -1,0 +1,49 @@
+name: 🐛 Bug report
+description: Report a problem with the collector, SDK, or console.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! ⚠️ **Do not include real submission data, private
+        keys, or any secrets.** For security vulnerabilities, use
+        [private reporting](https://github.com/NagaYu/zero-server-form/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Embed the SDK with '...'
+        2. Submit the form with '...'
+        3. See error
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - SDK (fortress.js)
+        - Collector (app/main.py)
+        - Console (index.html)
+        - Other / not sure
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "Python 3.12, SQLite, Chrome 137, behind Caddy, etc."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / console output
+      description: Relevant server logs or browser console output (redact secrets).
+      render: shell

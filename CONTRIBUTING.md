@@ -5,7 +5,7 @@ Thanks for helping make zero-knowledge form collection the default. 🛡️
 ## Development setup
 
 ```bash
-git clone https://github.com/<you>/zero-server-form.git
+git clone https://github.com/NagaYu/zero-server-form.git
 cd zero-server-form
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
