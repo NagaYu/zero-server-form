@@ -5,7 +5,7 @@ fastapi>=0.110,<1.0
 uvicorn[standard]>=0.29,<1.0
 sqlalchemy>=2.0,<3.0
 greenlet>=3.0          # required by SQLAlchemy's async engine
-pydantic>=2.6,<3.0
+pydantic>=2.13.4,<3.0
 
 # End-to-end envelope decryption (RSA-OAEP unwrap + AES-256-GCM open).
 # Required to interoperate with the browser WebCrypto SDK.
