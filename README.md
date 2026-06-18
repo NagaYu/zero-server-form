@@ -50,7 +50,7 @@ Running cost is genuinely **$0.00** — it's your own process and your own disk.
 ## See it in action
 
 <div align="center">
-  <img src="docs/demo.svg" alt="Live flow: the browser encrypts the payload, the encrypted packet bypasses any middleman, and lands directly in your own collector and database" width="80%" />
+  <img src="docs/demo.gif" alt="Live flow: the browser encrypts the payload, the encrypted packet bypasses any middleman, and lands directly in your own collector and database" width="80%" />
 </div>
 
 The management console ships with a **live communication simulator** that animates exactly this:
