@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0c10"/>
+      <stop offset="1" stop-color="#06070a"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.85" cy="0.0" r="0.7">
+      <stop offset="0" stop-color="#36e2a4" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#36e2a4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.05" cy="0.1" r="0.6">
+      <stop offset="0" stop-color="#00d3ff" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#00d3ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#36e2a4"/>
+      <stop offset="0.5" stop-color="#00d3ff"/>
+      <stop offset="1" stop-color="#8a7bff"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#aeb8c6"/>
+    </linearGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0V44" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <rect width="1280" height="640" fill="url(#glow1)"/>
+  <rect width="1280" height="640" fill="url(#glow2)"/>
+
+  <!-- Brand row -->
+  <g transform="translate(96,96)">
+    <rect x="0" y="0" width="56" height="56" rx="15" fill="url(#logo)"/>
+    <rect x="0" y="0" width="56" height="56" rx="15" fill="url(#logo)" filter="url(#soft)" opacity="0.55"/>
+    <text x="28" y="40" text-anchor="middle" font-size="30" font-weight="900" fill="#04130d">⛨</text>
+    <text x="78" y="25" font-size="20" font-weight="700" fill="#e7ecf3" letter-spacing="0.5">Zero-Server Form Fortress</text>
+    <text x="78" y="48" font-size="14" fill="#5b6573" letter-spacing="2">SELF-HOSTED · ZERO-KNOWLEDGE · $0/MO</text>
+  </g>
+
+  <!-- Headline -->
+  <g transform="translate(96,250)">
+    <text font-size="74" font-weight="800" letter-spacing="-2" fill="url(#title)">
+      <tspan x="0" y="0">Your forms. Your keys.</tspan>
+      <tspan x="0" y="86">Zero middleman. Zero cost.</tspan>
+    </text>
+  </g>
+
+  <!-- Subtext -->
+  <text x="96" y="446" font-size="22" fill="#8b95a4">
+    Encrypted in the browser. Delivered straight to your own server. No cloud ever sees it.
+  </text>
+
+  <!-- Flow strip -->
+  <g transform="translate(96,500)" font-size="15" font-weight="600">
+    <g>
+      <rect x="0" y="0" width="150" height="46" rx="11" fill="#0f1318" stroke="#1d232c"/>
+      <text x="75" y="29" text-anchor="middle" fill="#e7ecf3">🖥  Browser</text>
+    </g>
+    <text x="162" y="29" fill="#36e2a4" font-size="20">→</text>
+    <g transform="translate(184,0)">
+      <rect x="0" y="0" width="150" height="46" rx="11" fill="#0f1318" stroke="#1d232c"/>
+      <text x="75" y="29" text-anchor="middle" fill="#36e2a4">🔐  Encrypt</text>
+    </g>
+    <text x="346" y="29" fill="#36e2a4" font-size="20">→</text>
+    <g transform="translate(368,0)">
+      <rect x="0" y="0" width="168" height="46" rx="11" fill="#0f1318" stroke="#ff5c7c" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+      <text x="84" y="29" text-anchor="middle" fill="#ff5c7c" text-decoration="line-through">☁ Middleman</text>
+    </g>
+    <text x="548" y="29" fill="#36e2a4" font-size="20">→</text>
+    <g transform="translate(570,0)">
+      <rect x="0" y="0" width="172" height="46" rx="11" fill="#0f1318" stroke="#1d232c"/>
+      <text x="86" y="29" text-anchor="middle" fill="#00d3ff">⛨  Your collector</text>
+    </g>
+    <text x="754" y="29" fill="#36e2a4" font-size="20">→</text>
+    <g transform="translate(776,0)">
+      <rect x="0" y="0" width="150" height="46" rx="11" fill="#0f1318" stroke="#1d232c"/>
+      <text x="75" y="29" text-anchor="middle" fill="#e7ecf3">🗄  Your DB</text>
+    </g>
+  </g>
+
+  <!-- Badges (right top) -->
+  <g transform="translate(880,104)" font-size="14" font-weight="600" text-anchor="middle">
+    <g>
+      <rect x="0" y="0" width="150" height="34" rx="17" fill="#0d1411" stroke="#1f3a2e"/>
+      <text x="75" y="22" fill="#36e2a4">AES-256-GCM</text>
+    </g>
+    <g transform="translate(158,0)">
+      <rect x="0" y="0" width="146" height="34" rx="17" fill="#0d1411" stroke="#1f3a2e"/>
+      <text x="73" y="22" fill="#36e2a4">RSA-OAEP-256</text>
+    </g>
+  </g>
+
+  <!-- Big status, right -->
+  <g transform="translate(1184,300)" text-anchor="end">
+    <text x="0" y="0" font-size="80" font-weight="800" fill="#36e2a4" letter-spacing="-2">$0.00</text>
+    <text x="0" y="30" font-size="17" fill="#8b95a4">running cost / month</text>
+    <text x="0" y="92" font-size="38" font-weight="800" fill="#00d3ff" letter-spacing="-1">0 bytes</text>
+    <text x="0" y="120" font-size="17" fill="#8b95a4">leaked to third parties</text>
+  </g>
+</svg>

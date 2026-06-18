@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/banner.svg" alt="Zero-Server Form Fortress — your forms, your keys, zero middleman, zero cost" width="100%" />
+
 # ⛨ Zero-Server Form Fortress
 
 ### Self-hosted, zero-knowledge form infrastructure.
@@ -44,6 +46,16 @@ Running cost is genuinely **$0.00** — it's your own process and your own disk.
 └──────────┘                                          └─────────────────┘
    plaintext lives here only          decrypted in-memory here only
 ```
+
+## See it in action
+
+<div align="center">
+  <img src="docs/demo.svg" alt="Live flow: the browser encrypts the payload, the encrypted packet bypasses any middleman, and lands directly in your own collector and database" width="80%" />
+</div>
+
+The management console ships with a **live communication simulator** that animates exactly this:
+your data sealed in the browser, routed *around* any central server, and stored in your own DB —
+beside a real-time **$0.00 running cost / 100% zero-data-leak** counter.
 
 ---
 

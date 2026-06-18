@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0c10"/><stop offset="1" stop-color="#06070a"/>
+    </linearGradient>
+    <radialGradient id="g" cx="0.5" cy="0" r="0.9">
+      <stop offset="0" stop-color="#36e2a4" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#36e2a4" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .node { fill:#0f1318; stroke:#1d232c; }
+      .lbl  { font-size:13px; font-weight:600; }
+      @keyframes plain {
+        0%   { transform: translate(150px,150px); opacity:0; }
+        4%   { opacity:1; }
+        16%  { transform: translate(300px,150px); opacity:1; }
+        22%  { transform: translate(300px,150px); opacity:0; }
+        100% { transform: translate(300px,150px); opacity:0; }
+      }
+      @keyframes cipher {
+        0%,20% { transform: translate(330px,150px); opacity:0; }
+        24%    { transform: translate(330px,150px); opacity:1; }
+        40%    { transform: translate(500px,96px);  opacity:1; }
+        58%    { transform: translate(700px,150px); opacity:1; }
+        78%    { transform: translate(860px,150px); opacity:1; }
+        86%    { transform: translate(860px,150px); opacity:0; }
+        100%   { transform: translate(860px,150px); opacity:0; }
+      }
+      @keyframes pulse { 0%,100%{opacity:.45} 50%{opacity:1} }
+      @keyframes flash { 0%,55%{opacity:.4} 62%{opacity:1} 80%{opacity:.4} 100%{opacity:.4} }
+      .plain  { animation: plain  6s linear infinite; }
+      .cipher { animation: cipher 6s linear infinite; }
+      .dot    { animation: pulse  2.4s ease-in-out infinite; }
+      .store  { animation: flash  6s linear infinite; }
+    </style>
+  </defs>
+
+  <rect width="960" height="320" rx="16" fill="url(#bg)"/>
+  <rect width="960" height="320" rx="16" fill="url(#g)"/>
+  <text x="32" y="40" font-size="14" font-weight="700" fill="#e7ecf3" letter-spacing="0.4">⛨  Zero-Data Bridge — live flow</text>
+  <text x="928" y="40" text-anchor="end" font-size="12" fill="#5b6573">AES-256-GCM + RSA-OAEP-256</text>
+
+  <!-- baseline -->
+  <line x1="110" y1="166" x2="900" y2="166" stroke="#161b22" stroke-width="2"/>
+
+  <!-- nodes -->
+  <g class="lbl" text-anchor="middle">
+    <g transform="translate(60,142)"><rect class="node" width="100" height="48" rx="11"/><text x="50" y="29" fill="#e7ecf3">🖥 Browser</text></g>
+    <g transform="translate(250,142)"><rect class="node" width="100" height="48" rx="11"/><text x="50" y="29" fill="#36e2a4">🔐 Encrypt</text></g>
+    <g transform="translate(450,142)">
+      <rect width="120" height="48" rx="11" fill="#140a0d" stroke="#ff5c7c" stroke-opacity="0.55" stroke-dasharray="4 4"/>
+      <text x="60" y="29" fill="#ff5c7c" text-decoration="line-through">☁ Middleman</text>
+      <text x="60" y="-8" font-size="11" font-weight="700" fill="#ff5c7c">0 bytes seen</text>
+    </g>
+    <g transform="translate(660,142)"><rect class="node" width="120" height="48" rx="11"/><text x="60" y="29" fill="#00d3ff">⛨ Collector</text></g>
+    <g transform="translate(840,142)"><rect class="node store" width="90" height="48" rx="11" stroke="#36e2a4" stroke-opacity="0.5"/><text x="45" y="29" fill="#e7ecf3">🗄 Your DB</text></g>
+  </g>
+
+  <!-- bypass arc over the middleman -->
+  <path d="M345 162 C 430 96, 590 96, 675 162" fill="none" stroke="#36e2a4" stroke-opacity="0.30" stroke-width="2" stroke-dasharray="5 6"/>
+
+  <!-- travelling packets -->
+  <g class="plain">
+    <rect x="-26" y="-13" width="52" height="26" rx="7" fill="#1b2129" stroke="#3a4452"/>
+    <text x="0" y="5" text-anchor="middle" font-size="12" fill="#cfd8e3">name…</text>
+  </g>
+  <g class="cipher">
+    <rect x="-30" y="-13" width="60" height="26" rx="7" fill="#0d2a1f" stroke="#36e2a4"/>
+    <text x="0" y="5" text-anchor="middle" font-size="12" font-weight="700" fill="#36e2a4">🔒 a9f3…</text>
+  </g>
+
+  <!-- footer status -->
+  <text x="32" y="300" font-size="13" font-weight="700" fill="#36e2a4">$0.00 running cost</text>
+  <circle class="dot" cx="190" cy="296" r="4" fill="#36e2a4"/>
+  <text x="204" y="300" font-size="13" fill="#8b95a4">100% zero-data-leak · no relay in the path</text>
+</svg>
